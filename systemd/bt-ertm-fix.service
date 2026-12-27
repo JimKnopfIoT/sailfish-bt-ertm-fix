@@ -1,0 +1,13 @@
+[Unit]
+Description=Workaround for car radios going silent (Bluetooth ERTM)
+After=dbus.service
+# No dependency on /home, the user session or bluetooth.service on purpose: must never hold up the boot.
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/bt-ertm-fix watch
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

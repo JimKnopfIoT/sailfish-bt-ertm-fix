@@ -1,0 +1,6 @@
+*.rpm
+release-*/
+CLAUDE.md
+.claude/
+*.local.sh
+*.log

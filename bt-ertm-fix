@@ -1,0 +1,59 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# bt-ertm-fix: workaround for a kernel bug (seen with 6.12.38) after which some car radios go
+# silent once connected. On ERTM channels (AVRCP browsing) the kernel sends L2CAP packets with
+# code 0x16, which are not valid on BR/EDR links. Fixed in Linux f39f905e55f5 (6.12.80).
+#
+# Workaround: bluetooth.disable_ertm=Y, so the phone no longer offers ERTM.
+# The order matters: while the switch is Y, bluetoothd cannot register the phone book (PBAP) and
+# file transfer (OPP) services. Hence:
+#     phone book service registered -> Y, otherwise -> N
+# bt-ertm-reset.service sets N before every start of bluetooth.service, also after a crash.
+# Uses only what BusyBox offers. Reacts to D-Bus signals, does not poll.
+P=/sys/module/bluetooth/parameters/disable_ertm
+PBAP=0000112f-0000-1000-8000-00805f9b34fb
+
+kernel_fixed() {     # is this a 6.12.y kernel that contains the fix?
+    V=$(uname -r); V=${V%%-*}
+    A=${V%%.*}; R=${V#*.}; B=${R%%.*}; C=${R#*.}
+    case "$A$B$C" in ''|*[!0-9]*) return 1 ;; esac
+    [ "$A" -eq 6 ] && [ "$B" -eq 12 ] && [ "$C" -ge 80 ]
+}
+registered() {
+    # check first that bluetoothd is running: a D-Bus call would start it
+    systemctl is-active -q bluetooth.service || return 1
+    for h in /sys/class/bluetooth/hci*; do
+        h=${h##*/}
+        case "$h" in *:*|'hci*') continue ;; esac
+        gdbus call --system --timeout 5 --dest org.bluez --object-path "/org/bluez/$h" \
+            --method org.freedesktop.DBus.Properties.Get org.bluez.Adapter1 UUIDs 2>/dev/null |
+            grep -qi "$PBAP" && return 0
+    done
+    return 1
+}
+set_switch() { [ "$(cat $P 2>/dev/null)" = "$1" ] || { echo "$1" > $P && echo "disable_ertm=$1 ($2)"; }; }
+check() {
+    if registered; then
+        sleep 2     # file transfer is registered right after the phone book
+        if registered; then set_switch Y "phone book registered"; return; fi
+    fi
+    set_switch N "phone book not registered"
+}
+
+case "$1" in
+    watch)
+        if kernel_fixed; then echo "Kernel $(uname -r) contains the fix, nothing to do"; exit 0; fi
+        check
+        gdbus monitor --system --dest org.bluez | while read -r Z; do
+            case "$Z" in
+                *"org.bluez.Adapter1"*UUIDs*|*"is owned by"*|*"does not have an owner"*) check ;;
+            esac
+        done
+        exit 1 ;;   # monitor ended: systemd restarts this service
+    status)
+        echo "Kernel:                    $(uname -r)$(kernel_fixed && echo ' (bug fixed)')"
+        echo "Workaround (disable_ertm): $(cat $P)"
+        registered && echo "Phone book service:        registered" || echo "Phone book service:        not registered"
+        echo "Watcher:                   $(systemctl is-active bt-ertm-fix.service)" ;;
+    *) echo "Usage: bt-ertm-fix status"; exit 1 ;;
+esac

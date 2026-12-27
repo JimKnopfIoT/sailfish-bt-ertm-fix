@@ -1,0 +1,9 @@
+[Unit]
+Description=Allow Bluetooth ERTM before bluetoothd starts
+DefaultDependencies=no
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+TimeoutStartSec=5
+ExecStart=-/bin/sh -c 'echo N > /sys/module/bluetooth/parameters/disable_ertm'
