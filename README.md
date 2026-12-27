@@ -20,7 +20,7 @@ It does not help with other Bluetooth problems, and it does not fix crashes of P
 
 Many radios open the AVRCP browsing channel to read the list of media players. That channel uses L2CAP *Enhanced Retransmission Mode* (ERTM). Kernels with commit `ce60b9231b66` send *LE Flow Control Credit* packets (code 0x16) on such channels, although these are not valid on classic Bluetooth links. In the captures, the radio stopped answering about 3 ms later while the link stayed up.
 
-Linux fixed this in [f39f905e55f5](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f39f905e55f529b036321220af1ba4f4085564a5), contained in 6.12.80. The real solution is that commit in the phone's kernel.
+Linux fixed this in [f39f905e55f5](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f39f905e55f529b036321220af1ba4f4085564a5), contained in 6.12.80. The real solution is that commit in the phone's kernel. This is requested in the [bug report on the Sailfish OS forum](https://forum.sailfishos.org/t/38503).
 
 ## Why some cars are not affected
 
