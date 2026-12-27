@@ -1,5 +1,7 @@
 # sailfish-bt-ertm-fix
 
+<img src="app/icons/bt-ertm-fix-256.png" width="128" alt="BT Car Fix app icon">
+
 Workaround for car radios that connect to the Jolla Phone and then go silent: the radio shows "connected", but there is no music and no call audio in the car.
 
 > **Status:** confirmed by the owner of one affected car: music, calls and phone book work after installing it and restarting the phone. Reports about other radios are welcome.
