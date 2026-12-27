@@ -22,6 +22,10 @@ Many radios open the AVRCP browsing channel to read the list of media players. T
 
 Linux fixed this in [f39f905e55f5](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=f39f905e55f529b036321220af1ba4f4085564a5), contained in 6.12.80. The real solution is that commit in the phone's kernel.
 
+## Why some cars are not affected
+
+The bug needs a radio that opens the browsing channel. A Mercedes E-Class tested with the same phone model, Sailfish OS version and kernel does not have the problem: in three captures its radio opened only the normal AVRCP control channel (PSM 23) for play, pause and track titles, never the browsing channel (PSM 27). Without that channel there is no ERTM, and the kernel sent no 0x16 packet. Such a car does not need this package.
+
 ## What the package does
 
 It sets the kernel's own switch `/sys/module/bluetooth/parameters/disable_ertm` to `Y`, so the phone no longer offers ERTM.
