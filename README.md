@@ -2,7 +2,7 @@
 
 Workaround for car radios that connect to the Jolla Phone and then go silent: the radio shows "connected", but there is no music and no call audio in the car.
 
-> **Status: early.** The setting it applies made music and calls work with one affected radio, in one test session. Reports are welcome.
+> **Status:** confirmed by the owner of one affected car: music, calls and phone book work after installing it and restarting the phone. Reports about other radios are welcome.
 
 ## Is this your problem?
 
@@ -34,7 +34,7 @@ The service reacts to D-Bus signals and does not poll. It replaces no system fil
 2. Restart the phone and unlock it.
 3. Connect to the car. If the phone book is still refused, remove the pairing on both sides and pair again.
 
-Check as root with `bt-ertm-fix status`:
+The app *BT Car Fix* shows whether the workaround is active. You do not need to keep it open. The same in a terminal, with `bt-ertm-fix status`:
 
 ```
 Kernel:                    6.12.38-4k
@@ -48,11 +48,16 @@ Watcher:                   active
 * Browsing the phone's media library from the radio is not available. Play, pause and track titles still work.
 * Sending and receiving files over Bluetooth is untested with the workaround and may fail with some devices.
 * The workaround is active only while obexd, which provides the phone book service, is running.
-* If your kernel gets the fix without a new version number, the package cannot detect that. Remove it then.
 
 ## Remove
 
-Uninstall the package `bt-ertm-fix`. The switch goes back to `N`.
+Press and hold the *BT Car Fix* icon and tap the cross, like with any other app. This also removes the background service and sets the switch back to `N`. Then switch Bluetooth off and on once.
+
+Without the icon: `devel-su pkcon remove bt-ertm-fix`
+
+## When Jolla fixes the bug
+
+With kernel 6.12.80 or a later 6.12 kernel, the workaround turns itself off and the app says that it is no longer needed. It cannot recognise a fix that comes without a new version number, or a newer kernel series. After a system update, uninstall the app and try the car: if music and calls work, you do not need it any more.
 
 ## Build
 

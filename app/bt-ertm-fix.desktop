@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=BT Car Fix
+Comment=Workaround for car radios going silent
+Comment[de]=Umgehung für verstummende Autoradios
+Icon=bt-ertm-fix
+Exec=sailfish-qml bt-ertm-fix
+X-Nemo-Application-Type=silica-qt5
+
+[X-Sailjail]
+Sandboxing=Disabled
